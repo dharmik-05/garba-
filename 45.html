@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ગરબા ની રમઝટ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% 0,#7a1030,#2a0414 70%) fixed; color:#fff4d6; font-family:system-ui,sans-serif; text-align:center; }
+  .toran { display:flex; justify-content:center; overflow:hidden; }
+  .toran span { flex:none; width:44px; height:52px; border-radius:0 0 50% 50%; background:#168a4a; border-top:14px solid #ffb000; transform-origin:top; animation:swing 2.4s ease-in-out infinite alternate; }
+  .toran span:nth-child(even) { background:#e5326e; height:38px; animation-delay:.6s; }
+  h1 { font-size:clamp(2rem,7vw,4rem); color:#ffb000; margin:16px; }
+  main { max-width:700px; margin:auto; padding:0 16px 40px; }
+  #player, .screen iframe { width:100%; aspect-ratio:16/9; min-height:200px; border:0; }
+  .screen { border:4px solid #ffb000; border-radius:12px; overflow:hidden; line-height:0; }
+  button { font:inherit; cursor:pointer; border:2px solid #ffb000; border-radius:24px; background:transparent; color:inherit; padding:8px 16px; margin:4px; }
+  #start, button[aria-pressed="true"], .card.on { background:#ffb000; color:#2a0414; }
+  .ground { position:relative; height:320px; margin:16px 0; overflow:hidden; border-radius:12px; background:radial-gradient(ellipse at 50% 65%,#a8531c,#3d0a18 70%); }
+  .dancer { position:absolute; width:90px; transform-origin:50% 100%; }
+  .diya { position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); font-size:56px; }
+  .ground video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:999; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; }
+  .card { border-radius:12px; padding:16px; margin:0; }
+  .side { position:fixed; bottom:20px; width:calc((100vw - 720px)/2); max-width:220px; }
+  .left { left:8px; } .right { right:8px; transform:scaleX(-1); }
+  .side svg { width:100%; }
+  .flame { animation:flicker .5s infinite alternate; transform-origin:100px 262px; }
+  @keyframes swing { from { transform:rotate(-7deg); } to { transform:rotate(7deg); } }
+  @keyframes flicker { to { transform:scale(.8,1.15); opacity:.8; } }
+  @media (max-width:1000px) { .side { display:none; } }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
+  h1 { animation:glow 2s ease-in-out infinite alternate; }
+  @keyframes glow { from { text-shadow:0 0 6px #ffb000; transform:scale(1); } to { text-shadow:0 0 28px #ff4f8b,0 0 50px #ffb000; transform:scale(1.05); } }
+  .lights { display:flex; justify-content:space-around; }
+  .lights i { width:10px; height:14px; border-radius:50%; background:#ffd23f; box-shadow:0 0 14px 4px currentColor; color:#ffb000; animation:blink 1s infinite alternate; }
+  .lights i:nth-child(3n) { background:#ff4f8b; color:#ff4f8b; animation-delay:.3s; }
+  .lights i:nth-child(3n+1) { background:#3ee08f; color:#3ee08f; animation-delay:.6s; }
+  @keyframes blink { to { opacity:.25; } }
+  button { transition:transform .2s, box-shadow .2s; }
+  button:hover { transform:scale(1.1); box-shadow:0 0 18px #ffb000; }
+  .ground { height:360px; border:3px solid #ffb000; box-shadow:0 0 30px #ff4f8b88; }
+  .ground::before { content:""; position:absolute; left:50%; top:62%; width:420px; height:420px; margin:-210px; border-radius:50%; opacity:.45; background:repeating-conic-gradient(#ffb000 0 10deg,#e5326e 10deg 20deg,#168a4a 20deg 30deg); -webkit-mask:radial-gradient(transparent 25%,#000 26% 40%,transparent 41% 50%,#000 51% 68%,transparent 69%); mask:radial-gradient(transparent 25%,#000 26% 40%,transparent 41% 50%,#000 51% 68%,transparent 69%); transform:scaleY(.4) rotate(0); animation:rangoli 20s linear infinite; }
+  @keyframes rangoli { to { transform:scaleY(.4) rotate(360deg); } }
+  .petal { position:fixed; top:-30px; pointer-events:none; z-index:1000; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translate(60px,110vh) rotate(360deg); } }
+  .side { animation:sway 1.6s ease-in-out infinite alternate; }
+  .side.right { animation-name:swayR; }
+  @keyframes sway { from { transform:rotate(-4deg); } to { transform:rotate(4deg); } }
+  @keyframes swayR { from { transform:scaleX(-1) rotate(-4deg); } to { transform:scaleX(-1) rotate(4deg); } }
+  @media (prefers-reduced-motion:reduce) { .petal { display:none; } }
+</style>
+</head>
+<body>
+<div class="toran" id="toran" aria-hidden="true"></div>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<h1>ગરબા ની રમઝટ</h1>
+
+<!-- Side decoration: garba dancer with dandiya and garbo -->
+<div class="side left" aria-hidden="true">
+<svg viewBox="0 0 200 340">
+  <circle cx="100" cy="50" r="22" fill="#f2b98a"/>
+  <path d="M100 72 L80 130 H120 Z" fill="#e5326e"/>
+  <path d="M80 130 L30 220 Q100 245 170 220 L120 130 Z" fill="#168a4a" stroke="#ffb000" stroke-width="8"/>
+  <path d="M88 90 L45 70 M112 90 L155 110" stroke="#f2b98a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M30 30 L60 100 M140 140 L180 65" stroke="#ffb000" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="100" cy="300" rx="38" ry="32" fill="#c4521f"/>
+  <path d="M75 290 h50 M70 305 h60" stroke="#fff4d6" stroke-width="4" stroke-dasharray="4 8"/>
+  <path class="flame" d="M100 240 Q118 262 100 270 Q82 262 100 240" fill="#ffd23f"/>
+</svg>
+</div>
+<div class="side right" aria-hidden="true"></div>
+
+<main>
+  <p id="now" aria-live="polite">Start Garba dabavo</p>
+  <button id="start">Start Garba</button>
+  <div><button id="pause">Pause</button></div>
+  <div class="ground" id="ground" role="img" aria-label="Garba ramta loko"><div class="diya">🪔</div></div>
+  <div class="screen"><div id="player"></div></div>
+</main>
+
+<script>
+// PASTE YOUR GARBA LINKS HERE (one link per line, in quotes, with a comma).
+// Only these songs play, in this order, again and again.
+const links = [
+  "PASTE_YOUTUBE_LINK_1",
+  "PASTE_YOUTUBE_LINK_2"
+];
+// Takes the 11 character video ID out of any YouTube link
+const songs = links.map(l => (l.match(/(?:v=|youtu\.be\/|live\/|shorts\/|embed\/)([\w-]{11})/) || [])[1]);
+
+// OR paste one YouTube PLAYLIST link here. If filled, the links above are not used.
+const PLAYLIST_LINK = "https://youtube.com/playlist?list=PLsm6x0zLuEYKUyUSORRbETUlzJZrIwvrS&si=IW_AiwclsKwDUR6T";
+const playlistId = (PLAYLIST_LINK.match(/[?&]list=([\w-]+)/) || [])[1];
+
+const $ = id => document.getElementById(id);
+let player, ready = false, current = 0, errors = 0, dancing = false;
+
+// Decorations
+$("toran").innerHTML = "<span></span>".repeat(50);
+document.querySelector(".right").innerHTML = document.querySelector(".left").innerHTML;
+
+// Dancers: women in chaniya choli, men in kediyu, moving in a 3D-looking circle
+const colors = ["#e5326e","#168a4a","#d62828","#3a57c4"];
+const figures = [];
+for (let i = 0; i < 10; i++) {
+  const c = colors[i % 4], woman = i % 2 === 0;
+  const el = document.createElement("div");
+  el.className = "dancer";
+  el.innerHTML = `<svg viewBox="0 0 100 170" width="100%">
+    <ellipse cx="50" cy="162" rx="32" ry="6" fill="#0006"/>
+    <path class="legs" d="M42 115 L36 158 M58 115 L66 156" stroke="${woman ? "#c98a62" : "#fff4d6"}" stroke-width="7" stroke-linecap="round"/>
+    ${woman
+      ? `<path d="M40 78 C30 100 18 125 10 142 Q50 158 90 142 C82 125 70 100 60 78Z" fill="${c}"/>
+         <path d="M14 136 Q50 152 86 136" fill="none" stroke="#ffd23f" stroke-width="6" stroke-dasharray="6 3"/>
+         <path d="M44 40 Q75 70 72 130" fill="none" stroke="#ffb000" stroke-width="9" opacity=".8"/>`
+      : `<path d="M38 75 L22 115 Q50 126 78 115 L62 75Z" fill="#fff4d6" stroke="${c}" stroke-width="5"/>`}
+    <path d="M38 48 Q50 40 62 48 L59 80 H41Z" fill="${c}"/>
+    <path class="arms" fill="none" stroke="#c98a62" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="28" r="12" fill="#c98a62"/>
+    <path d="M37 28 Q38 12 50 13 Q64 13 63 30 Q56 18 37 28" fill="#1b0b08"/>
+    ${woman ? '<circle cx="63" cy="22" r="7" fill="#1b0b08"/>' : `<path d="M36 22 Q50 2 64 22Z" fill="${c}"/>`}
+  </svg>`;
+  $("ground").appendChild(el);
+  figures.push(el);
+}
+
+// Lights and falling flower petals
+$("lights").innerHTML = "<i></i>".repeat(18);
+for (let i = 0; i < 22; i++) {
+  const p = document.createElement("span");
+  p.className = "petal";
+  p.textContent = ["🌸","🌼","🏵️","✨"][i % 4];
+  p.style.left = Math.random() * 95 + "vw";
+  p.style.fontSize = 12 + Math.random() * 14 + "px";
+  p.style.animationDuration = 7 + Math.random() * 8 + "s";
+  p.style.animationDelay = -Math.random() * 15 + "s";
+  document.body.appendChild(p);
+}
+
+let time = 0;
+// Where both hands go on each of the 4 garba beats: [leftX, leftY, rightX, rightY]
+const steps = [
+  [20, 70, 27, 70],   // taali low on the left
+  [76, 40, 83, 40],   // taali up on the right
+  [47,  6, 53,  6],   // taali above the head
+  [10, 46, 90, 46]    // arms open and twirl (fudardi)
+];
+const BEAT = 0.55;    // seconds per beat: make smaller for faster garba
+let last = 0;
+function draw(now) {
+  const passed = Math.min((now - last) / 1000 || 0, 0.05);
+  last = now;
+  if (dancing) time += passed;
+  const beats = time / BEAT, n = Math.floor(beats), f = beats - n;
+  const ease = f * f * (3 - 2 * f);
+  const from = steps[(n + 3) % 4], to = steps[n % 4];
+  const [lx, ly, rx, ry] = from.map((v, k) => v + (to[k] - v) * ease);
+  const lift = Math.sin(f * Math.PI) * 12;          // one foot lifts on each beat
+  const l = n % 2 ? lift : 0, r = n % 2 ? 0 : lift;
+  const spin = n % 4 === 3 ? Math.cos(ease * Math.PI * 2) : 1;
+  const width = $("ground").clientWidth;
+  figures.forEach((el, i) => {
+    const a = time * 0.45 + i * Math.PI * 2 / figures.length;
+    const depth = (Math.sin(a) + 1) / 2;            // 0 = back, 1 = front
+    const scale = 0.65 + depth * 0.45;
+    el.style.left = (width / 2 + Math.cos(a) * (width / 2 - 55) - 45) + "px";
+    el.style.top = (40 + depth * 125 - lift * 0.6) + "px";
+    el.style.zIndex = Math.round(depth * 100);
+    el.style.transform = `scale(${scale * spin}, ${scale}) rotate(${((lx + rx) / 2 - 50) * 0.35}deg)`;
+    el.querySelector(".arms").setAttribute("d",
+      `M40 52 Q${(40 + lx) / 2 - 10} ${(52 + ly) / 2 + 8} ${lx} ${ly} M60 52 Q${(60 + rx) / 2 + 10} ${(52 + ry) / 2 + 8} ${rx} ${ry}`);
+    el.querySelector(".legs").setAttribute("d",
+      `M42 115 L${36 - l} ${158 - l} M58 115 L${66 + r} ${156 - r}`);
+  });
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// Optional: put your own real garba video named garba.mp4 next to this file
+const video = document.createElement("video");
+video.muted = video.loop = video.playsInline = true;
+video.onloadeddata = () => $("ground").appendChild(video);
+video.src = "garba.mp4";
+
+function playSong(i) {
+  if (playlistId) {
+    if (!ready) { $("now").textContent = "Player load thay chhe, fari click karo"; return; }
+    $("now").textContent = "ગરબા રમો";
+    player.loadPlaylist({ list: playlistId, listType: "playlist" });
+    return;
+  }
+  if (!songs.length) return;
+  current = (i + songs.length) % songs.length;   // loops the list
+  if (!songs[current]) { $("now").textContent = "Code ma sachi YouTube link paste karo"; return; }
+  if (!ready) { $("now").textContent = "Player load thay chhe, fari click karo"; return; }
+  $("now").textContent = "ગરબા રમો";
+  player.loadVideoById(songs[current]);
+}
+
+function nextSong() { playSong(current + 1); }
+
+// Called automatically by the YouTube API
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player("player", {
+    events: {
+      onReady: () => ready = true,
+      onStateChange: e => {
+        dancing = e.data === YT.PlayerState.PLAYING;
+        dancing ? video.play().catch(() => {}) : video.pause();
+        if (e.data === YT.PlayerState.PLAYING) { errors = 0; if (playlistId) player.setLoop(true); }
+        if (e.data === YT.PlayerState.ENDED && !playlistId) nextSong();
+      },
+      // Skip a broken video, but stop if every song fails
+      onError: () => {
+        if (playlistId && ++errors < 10) player.nextVideo();
+        else if (!playlistId && ++errors < songs.length) nextSong();
+        else $("now").textContent = "Video chalta nathi. YouTube link check karo";
+      }
+    }
+  });
+}
+
+$("start").onclick = () => ready && player.getPlayerState() === 2 ? player.playVideo() : playSong(current);
+$("pause").onclick = () => ready && player.pauseVideo();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
